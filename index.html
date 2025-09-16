@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <title>Encuesta rápida</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- ===================== CSS (estilos) ===================== -->
+  <style>
+    body { font-family: system-ui, Arial, sans-serif; margin: 2rem; max-width: 640px; }
+    h1 { text-align: center; margin-bottom: 1rem; }
+    p  { text-align: center; color: #444; margin-bottom: 1.5rem; }
+    form { display: grid; gap: 1rem; }
+    label { font-weight: 600; }
+    input, textarea, button {
+      padding: .7rem; font-size: 1rem; width: 100%;
+      border: 1px solid #ccc; border-radius: 8px;
+    }
+    button { background: #111827; color: #fff; border: none; cursor: pointer; }
+    button:hover { opacity: .95; }
+    #resultado { margin-top: 1rem; font-weight: 600; }
+    .ok { color: #059669; }
+    .err { color: #dc2626; }
+  </style>
+  <!-- =================== FIN CSS (estilos) ==================== -->
+</head>
+<body>
+  <!-- ========================= HTML ========================== -->
+  <h1>Encuesta de satisfacción</h1>
+  <p>Completa y envía. (Por ahora solo guardamos en el backend, sin BD)</p>
+
+  <form id="form-encuesta">
+    <label>Nombre:
+      <input type="text" name="nombre" required />
+    </label>
+
+    <label>Opinión:
+      <textarea name="opinion" rows="3" required></textarea>
+    </label>
+
+    <button type="submit">Enviar</button>
+  </form>
+
+  <div id="resultado" aria-live="polite"></div>
+  <!-- ======================= FIN HTML ======================== -->
+
+  <!-- ======================= JS (lógica) ====================== -->
+  <script>
+    const form = document.getElementById('form-encuesta');
+    const resultado = document.getElementById('resultado');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(form);
+      const body = new URLSearchParams(fd).toString();
+      try {
+        const res = await fetch('/.netlify/functions/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body
+        });
+        if (!res.ok) throw new Error('Error de red');
+        const data = await res.json();
+        resultado.className = 'ok';
+        resultado.textContent = `✅ Recibido: ${data.message}`;
+        form.reset();
+      } catch (err) {
+        resultado.className = 'err';
+        resultado.textContent = '❌ No se pudo enviar. Intenta de nuevo.';
+      }
+    });
+  </script>
+  <!-- ===================== FIN JS (lógica) ==================== -->
+</body>
+</html>
